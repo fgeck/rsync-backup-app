@@ -41,7 +41,7 @@ struct ContentView: View {
 
     private var sourceList: some View {
         List {
-            ForEach(sourceFolders, id: \.self) { folder in
+            ForEach(Array(sourceFolders.enumerated()), id: \.element) { index, folder in
                 HStack {
                     Image(systemName: "folder.fill")
                         .foregroundStyle(.blue)
@@ -49,6 +49,15 @@ struct ContentView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer()
+                    Button {
+                        removeSourceFolder(at: index)
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(backupManager.isRunning)
+                    .help("Remove this folder")
                 }
             }
             .onDelete(perform: removeSourceFolders)
@@ -281,6 +290,11 @@ struct ContentView: View {
 
     private func removeSourceFolders(at offsets: IndexSet) {
         sourceFolders.remove(atOffsets: offsets)
+    }
+
+    private func removeSourceFolder(at index: Int) {
+        guard index >= 0 && index < sourceFolders.count else { return }
+        sourceFolders.remove(at: index)
     }
 
     private func startBackup() {
